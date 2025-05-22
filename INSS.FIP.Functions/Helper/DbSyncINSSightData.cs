@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace INSS.FIP.Functions.Helper;
 
-public class DbSyncINSSightData<TSource, TTarget> : IDbSyncINSSightData<TSource, TTarget>
+public class DbSyncINSSightData<TSource, TTarget> : IDbSyncINSSightData<TSource, TTarget> where TTarget : IComparable<TTarget>
 {
     private readonly IDataSourceProvider<TSource> _sourceProvider;
     private readonly IDataTargetRepository<TTarget> _targetRepository;
@@ -37,24 +37,24 @@ public class DbSyncINSSightData<TSource, TTarget> : IDbSyncINSSightData<TSource,
         var sourceData = await _sourceProvider.GetDataFromViewAsync();
 
         var mappedData = _mapper.Map<List<TTarget>>(sourceData); 
-        var orderedData = OrderData(mappedData, orderByColumn);
+        mappedData.Sort();
 
-        await _targetRepository.TruncateAndInsertAsync(orderedData);
+        await _targetRepository.TruncateAndInsertAsync(mappedData);
 
         _logger.LogInformation("Successfully synchronized {Count} records for source: {SourceIdentifier}", mappedData.Count, viewName);
         return true;
     }
 
-    private List<TTarget> OrderData(List<TTarget> data, string orderByColumn)
-    {
-        if (string.IsNullOrWhiteSpace(orderByColumn))
-        {
-            return data;
-        }
+    //private List<TTarget> OrderData(List<TTarget> data, string orderByColumn)
+    //{
+    //    if (string.IsNullOrWhiteSpace(orderByColumn))
+    //    {
+    //        return data;
+    //    }
 
-        var parameter = Expression.Parameter(typeof(TTarget), "x");
-        var property = Expression.Property(parameter, orderByColumn);
-        var lambda = Expression.Lambda<Func<TTarget, object>>(Expression.Convert(property, typeof(object)), parameter);
-        return data.OrderBy(lambda.Compile()).ToList();
-    }
+    //    var parameter = Expression.Parameter(typeof(TTarget), "x");
+    //    var property = Expression.Property(parameter, orderByColumn);
+    //    var lambda = Expression.Lambda<Func<TTarget, object>>(Expression.Convert(property, typeof(object)), parameter);
+    //    return data.OrderBy(lambda.Compile()).ToList();
+    //}
 }

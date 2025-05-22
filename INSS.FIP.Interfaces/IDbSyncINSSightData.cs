@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace INSS.FIP.Interfaces;
 
-public interface IDbSyncINSSightData<TSource, TTarget>
+public interface IDbSyncINSSightData<TSource, TTarget> where TTarget: IComparable<TTarget>
 {
     Task<bool> SynchronizeBankruptcyCreditorsAsync(string orderByColumn);
 }

@@ -22,7 +22,7 @@ public class EntityFrameworkToApiModelProfiles : Profile
 
     public EntityFrameworkToApiModelProfiles()
     {
-        CreateMap<FipApiBankruptcyCreditorsResponseModel, BankruptcyCreditorsList>();
+        CreateMap<FipApiBankruptcyCreditorsResponseModel, System.IComparable<BankruptcyCreditorsList>>();
 
         CreateMap<FipApiSearchRequestModel, IpSearchRequestModel>();
 
